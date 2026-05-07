@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import { Sparkles, Zap, Brain, Smartphone, TrendingUp, TrendingDown } from 'lucide-react';
+import { Sparkles, Zap, Smartphone, TrendingUp, TrendingDown } from 'lucide-react';
 
 const Home = () => {
   const [stats, setStats] = useState({ accuracy: 0, assets: 0, speed: 0 });
@@ -8,6 +8,7 @@ const Home = () => {
     silver: { price: 0, change: -0.8 },
     btc: { price: 0, change: 4.2 },
   });
+  const [usdToInr, setUsdToInr] = useState(83);
   const canvasRef = useRef(null);
 
   // Animated Counter
@@ -33,18 +34,39 @@ const Home = () => {
     return () => clearInterval(timer);
   }, []);
 
-  // Fetch Commodity Prices (mock data for now)
+  // Fetch Commodity Prices (converted to INR)
   useEffect(() => {
-    const fetchCommodities = () => {
-      setCommodities({
-        gold: { price: (2342.56 + Math.random() * 10).toFixed(2), change: 2.3 },
-        silver: { price: (28.45 + Math.random() * 0.5).toFixed(2), change: -0.8 },
-        btc: { price: (67234.89 + Math.random() * 100).toFixed(2), change: 4.2 },
-      });
+    const fetchCommodities = async () => {
+      try {
+        // Fetch USD to INR exchange rate
+        const response = await fetch('https://api.exchangerate-api.com/v4/latest/USD');
+        const data = await response.json();
+        const inrRate = data.rates.INR;
+        setUsdToInr(inrRate);
+
+        // Convert prices to INR (approximate market prices in USD first)
+        const goldUSD = 2342.56 + Math.random() * 10;
+        const silverUSD = 28.45 + Math.random() * 0.5;
+        const btcUSD = 67234.89 + Math.random() * 100;
+
+        setCommodities({
+          gold: { price: (goldUSD * inrRate).toFixed(2), change: 2.3 },
+          silver: { price: (silverUSD * inrRate).toFixed(2), change: -0.8 },
+          btc: { price: (btcUSD * inrRate).toFixed(2), change: 4.2 },
+        });
+      } catch (error) {
+        console.error('Error fetching commodity prices:', error);
+        // Fallback to approximate INR prices
+        setCommodities({
+          gold: { price: (194500 + Math.random() * 1000).toFixed(2), change: 2.3 },
+          silver: { price: (2360 + Math.random() * 50).toFixed(2), change: -0.8 },
+          btc: { price: (5580000 + Math.random() * 10000).toFixed(2), change: 4.2 },
+        });
+      }
     };
 
     fetchCommodities();
-    const interval = setInterval(fetchCommodities, 3000);
+    const interval = setInterval(fetchCommodities, 5000);
     return () => clearInterval(interval);
   }, []);
 
@@ -115,12 +137,6 @@ const Home = () => {
       title: 'Lightning Fast',
       description: 'Real-time data every 3s. WebSocket powered.',
       gradient: 'from-yellow-400 to-orange-500',
-    },
-    {
-      icon: Brain,
-      title: 'AI Insights',
-      description: 'Machine learning predictions & trends.',
-      gradient: 'from-purple-400 to-pink-500',
     },
     {
       icon: Smartphone,
@@ -195,12 +211,12 @@ const Home = () => {
                     </div>
                     <div>
                       <div className="font-bold text-white text-lg">GOLD</div>
-                      <div className="text-sm text-gray-400">XAU/USD</div>
+                      <div className="text-sm text-gray-400">Per 10g INR</div>
                     </div>
                   </div>
                   <div className="text-right">
                     <div className="text-xl font-bold text-white" data-testid="gold-price">
-                      ${commodities.gold.price}
+                      ₹{parseFloat(commodities.gold.price).toLocaleString('en-IN')}
                     </div>
                     <div className="flex items-center gap-1 text-green-400 text-sm">
                       <TrendingUp className="w-4 h-4" />
@@ -217,12 +233,12 @@ const Home = () => {
                     </div>
                     <div>
                       <div className="font-bold text-white text-lg">SILVER</div>
-                      <div className="text-sm text-gray-400">XAG/USD</div>
+                      <div className="text-sm text-gray-400">Per 10g INR</div>
                     </div>
                   </div>
                   <div className="text-right">
                     <div className="text-xl font-bold text-white" data-testid="silver-price">
-                      ${commodities.silver.price}
+                      ₹{parseFloat(commodities.silver.price).toLocaleString('en-IN')}
                     </div>
                     <div className="flex items-center gap-1 text-red-400 text-sm">
                       <TrendingDown className="w-4 h-4" />
@@ -239,12 +255,12 @@ const Home = () => {
                     </div>
                     <div>
                       <div className="font-bold text-white text-lg">BTC</div>
-                      <div className="text-sm text-gray-400">Bitcoin</div>
+                      <div className="text-sm text-gray-400">Bitcoin INR</div>
                     </div>
                   </div>
                   <div className="text-right">
                     <div className="text-xl font-bold text-white" data-testid="btc-price">
-                      ${commodities.btc.price}
+                      ₹{parseFloat(commodities.btc.price).toLocaleString('en-IN')}
                     </div>
                     <div className="flex items-center gap-1 text-green-400 text-sm">
                       <TrendingUp className="w-4 h-4" />

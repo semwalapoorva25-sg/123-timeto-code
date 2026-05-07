@@ -7,86 +7,86 @@ const Stocks = () => {
   const [selectedStock, setSelectedStock] = useState(null);
   const [chartType, setChartType] = useState('line');
 
-  // Mock stock data for demonstration
+  // Mock stock data for Indian stocks (BSE/NSE)
   const mockStockData = {
-    AAPL: {
-      name: 'Apple Inc.',
-      symbol: 'AAPL',
-      price: 178.32,
-      change: 2.45,
-      changePercent: 1.39,
-      data: [
-        { date: 'Mon', price: 174.20, volume: 52000000 },
-        { date: 'Tue', price: 176.80, volume: 48000000 },
-        { date: 'Wed', price: 175.30, volume: 51000000 },
-        { date: 'Thu', price: 177.90, volume: 55000000 },
-        { date: 'Fri', price: 178.32, volume: 58000000 },
-      ],
-    },
-    TSLA: {
-      name: 'Tesla Inc.',
-      symbol: 'TSLA',
-      price: 242.68,
-      change: -3.12,
-      changePercent: -1.27,
-      data: [
-        { date: 'Mon', price: 248.50, volume: 92000000 },
-        { date: 'Tue', price: 246.30, volume: 88000000 },
-        { date: 'Wed', price: 244.80, volume: 95000000 },
-        { date: 'Thu', price: 243.50, volume: 90000000 },
-        { date: 'Fri', price: 242.68, volume: 87000000 },
-      ],
-    },
-    GOOGL: {
-      name: 'Alphabet Inc.',
-      symbol: 'GOOGL',
-      price: 142.56,
-      change: 1.82,
-      changePercent: 1.29,
-      data: [
-        { date: 'Mon', price: 139.20, volume: 28000000 },
-        { date: 'Tue', price: 140.50, volume: 30000000 },
-        { date: 'Wed', price: 141.30, volume: 29000000 },
-        { date: 'Thu', price: 141.80, volume: 31000000 },
-        { date: 'Fri', price: 142.56, volume: 32000000 },
-      ],
-    },
-    MSFT: {
-      name: 'Microsoft Corporation',
-      symbol: 'MSFT',
-      price: 428.91,
-      change: 5.23,
-      changePercent: 1.23,
-      data: [
-        { date: 'Mon', price: 420.50, volume: 22000000 },
-        { date: 'Tue', price: 423.80, volume: 24000000 },
-        { date: 'Wed', price: 425.60, volume: 23000000 },
-        { date: 'Thu', price: 427.30, volume: 25000000 },
-        { date: 'Fri', price: 428.91, volume: 26000000 },
-      ],
-    },
-    AMZN: {
-      name: 'Amazon.com Inc.',
-      symbol: 'AMZN',
-      price: 185.42,
-      change: 2.18,
+    TCS: {
+      name: 'Tata Consultancy Services',
+      symbol: 'TCS',
+      price: 3845.50,
+      change: 45.30,
       changePercent: 1.19,
       data: [
-        { date: 'Mon', price: 181.50, volume: 48000000 },
-        { date: 'Tue', price: 183.20, volume: 50000000 },
-        { date: 'Wed', price: 184.10, volume: 49000000 },
-        { date: 'Thu', price: 184.80, volume: 52000000 },
-        { date: 'Fri', price: 185.42, volume: 53000000 },
+        { date: 'Mon', price: 3780.20, volume: 2400000 },
+        { date: 'Tue', price: 3810.50, volume: 2200000 },
+        { date: 'Wed', price: 3795.30, volume: 2500000 },
+        { date: 'Thu', price: 3825.80, volume: 2600000 },
+        { date: 'Fri', price: 3845.50, volume: 2800000 },
+      ],
+    },
+    INFY: {
+      name: 'Infosys Limited',
+      symbol: 'INFY',
+      price: 1678.25,
+      change: -12.50,
+      changePercent: -0.74,
+      data: [
+        { date: 'Mon', price: 1695.80, volume: 4200000 },
+        { date: 'Tue', price: 1688.40, volume: 4000000 },
+        { date: 'Wed', price: 1682.60, volume: 4300000 },
+        { date: 'Thu', price: 1685.50, volume: 4100000 },
+        { date: 'Fri', price: 1678.25, volume: 3900000 },
+      ],
+    },
+    RELIANCE: {
+      name: 'Reliance Industries Ltd',
+      symbol: 'RELIANCE',
+      price: 2856.70,
+      change: 38.60,
+      changePercent: 1.37,
+      data: [
+        { date: 'Mon', price: 2805.50, volume: 8800000 },
+        { date: 'Tue', price: 2820.80, volume: 9200000 },
+        { date: 'Wed', price: 2838.40, volume: 8900000 },
+        { date: 'Thu', price: 2845.60, volume: 9500000 },
+        { date: 'Fri', price: 2856.70, volume: 9800000 },
+      ],
+    },
+    HDFCBANK: {
+      name: 'HDFC Bank Limited',
+      symbol: 'HDFCBANK',
+      price: 1745.30,
+      change: 22.80,
+      changePercent: 1.32,
+      data: [
+        { date: 'Mon', price: 1710.50, volume: 5200000 },
+        { date: 'Tue', price: 1725.80, volume: 5400000 },
+        { date: 'Wed', price: 1732.40, volume: 5100000 },
+        { date: 'Thu', price: 1738.60, volume: 5600000 },
+        { date: 'Fri', price: 1745.30, volume: 5800000 },
+      ],
+    },
+    WIPRO: {
+      name: 'Wipro Limited',
+      symbol: 'WIPRO',
+      price: 485.60,
+      change: 8.40,
+      changePercent: 1.76,
+      data: [
+        { date: 'Mon', price: 472.50, volume: 3100000 },
+        { date: 'Tue', price: 476.80, volume: 2900000 },
+        { date: 'Wed', price: 480.20, volume: 3200000 },
+        { date: 'Thu', price: 482.50, volume: 3300000 },
+        { date: 'Fri', price: 485.60, volume: 3500000 },
       ],
     },
   };
 
   const popularStocks = [
-    { symbol: 'AAPL', name: 'Apple', icon: '🍎' },
-    { symbol: 'TSLA', name: 'Tesla', icon: '⚡' },
-    { symbol: 'GOOGL', name: 'Google', icon: '🔍' },
-    { symbol: 'MSFT', name: 'Microsoft', icon: '💻' },
-    { symbol: 'AMZN', name: 'Amazon', icon: '📦' },
+    { symbol: 'TCS', name: 'TCS', icon: '💼' },
+    { symbol: 'INFY', name: 'Infosys', icon: '💻' },
+    { symbol: 'RELIANCE', name: 'Reliance', icon: '⛽' },
+    { symbol: 'HDFCBANK', name: 'HDFC Bank', icon: '🏦' },
+    { symbol: 'WIPRO', name: 'Wipro', icon: '🖥️' },
   ];
 
   const handleSearch = () => {
@@ -94,7 +94,7 @@ const Stocks = () => {
     if (mockStockData[symbol]) {
       setSelectedStock(mockStockData[symbol]);
     } else {
-      alert('Stock not found. Try: AAPL, TSLA, GOOGL, MSFT, AMZN');
+      alert('Stock not found. Try: TCS, INFY, RELIANCE, HDFCBANK, WIPRO');
     }
   };
 
@@ -124,9 +124,9 @@ const Stocks = () => {
         {/* Header */}
         <div className="text-center mb-12 fade-in">
           <h1 className="text-5xl font-bold mb-4" data-testid="stocks-title">
-            <span className="gradient-text-cyber">📈 Stock Analysis</span>
+            <span className="gradient-text-cyber">📈 Indian Stock Market</span>
           </h1>
-          <p className="text-gray-400 text-lg">Track and analyze your favorite stocks in real-time</p>
+          <p className="text-gray-400 text-lg">Track and analyze BSE/NSE stocks in real-time (INR)</p>
         </div>
 
         {/* Search Section */}
@@ -139,7 +139,7 @@ const Stocks = () => {
                 value={stockSymbol}
                 onChange={(e) => setStockSymbol(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-                placeholder="Enter stock symbol (e.g., AAPL)"
+                placeholder="Enter stock symbol (e.g., TCS, INFY, RELIANCE)"
                 data-testid="stock-input"
                 className="w-full pl-12 pr-4 py-4 bg-white/5 border border-white/10 rounded-xl text-white text-lg focus:outline-none focus:border-cyan-500 transition-all duration-300"
               />
@@ -186,7 +186,7 @@ const Stocks = () => {
                 </div>
                 <div className="mt-4 md:mt-0 text-left md:text-right">
                   <div className="text-4xl font-bold text-white mb-2" data-testid="stock-price">
-                    ${selectedStock.price.toFixed(2)}
+                    ₹{selectedStock.price.toFixed(2)}
                   </div>
                   <div
                     className={`flex items-center gap-2 text-lg ${
@@ -201,7 +201,7 @@ const Stocks = () => {
                     )}
                     <span>
                       {selectedStock.change >= 0 ? '+' : ''}
-                      {selectedStock.change.toFixed(2)} ({selectedStock.changePercent.toFixed(2)}%)
+                      ₹{selectedStock.change.toFixed(2)} ({selectedStock.changePercent.toFixed(2)}%)
                     </span>
                   </div>
                 </div>
@@ -215,7 +215,7 @@ const Stocks = () => {
                     <span className="text-gray-400 text-sm">Open</span>
                   </div>
                   <div className="text-white font-bold text-xl">
-                    ${selectedStock.data[0].price.toFixed(2)}
+                    ₹{selectedStock.data[0].price.toFixed(2)}
                   </div>
                 </div>
                 <div className="bg-white/5 p-4 rounded-xl">
@@ -224,7 +224,7 @@ const Stocks = () => {
                     <span className="text-gray-400 text-sm">High</span>
                   </div>
                   <div className="text-white font-bold text-xl">
-                    ${Math.max(...selectedStock.data.map((d) => d.price)).toFixed(2)}
+                    ₹{Math.max(...selectedStock.data.map((d) => d.price)).toFixed(2)}
                   </div>
                 </div>
                 <div className="bg-white/5 p-4 rounded-xl">
@@ -233,7 +233,7 @@ const Stocks = () => {
                     <span className="text-gray-400 text-sm">Low</span>
                   </div>
                   <div className="text-white font-bold text-xl">
-                    ${Math.min(...selectedStock.data.map((d) => d.price)).toFixed(2)}
+                    ₹{Math.min(...selectedStock.data.map((d) => d.price)).toFixed(2)}
                   </div>
                 </div>
                 <div className="bg-white/5 p-4 rounded-xl">
