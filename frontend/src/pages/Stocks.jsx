@@ -1,11 +1,13 @@
-import { useState } from 'react';
-import { Search, TrendingUp, DollarSign, BarChart3 } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Search, TrendingUp, DollarSign, BarChart3, Loader2 } from 'lucide-react';
 import { LineChart, Line, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 const Stocks = () => {
   const [stockSymbol, setStockSymbol] = useState('');
   const [selectedStock, setSelectedStock] = useState(null);
   const [chartType, setChartType] = useState('line');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   // Mock stock data for Indian stocks (BSE/NSE)
   const mockStockData = {
@@ -82,25 +84,95 @@ const Stocks = () => {
   };
 
   const popularStocks = [
-    { symbol: 'TCS', name: 'TCS', icon: '💼' },
-    { symbol: 'INFY', name: 'Infosys', icon: '💻' },
-    { symbol: 'RELIANCE', name: 'Reliance', icon: '⛽' },
-    { symbol: 'HDFCBANK', name: 'HDFC Bank', icon: '🏦' },
-    { symbol: 'WIPRO', name: 'Wipro', icon: '🖥️' },
+    { symbol: 'TCS', name: 'TCS', icon: '💼', nseSymbol: 'TCS.NS' },
+    { symbol: 'INFY', name: 'Infosys', icon: '💻', nseSymbol: 'INFY.NS' },
+    { symbol: 'RELIANCE', name: 'Reliance', icon: '⛽', nseSymbol: 'RELIANCE.NS' },
+    { symbol: 'HDFCBANK', name: 'HDFC Bank', icon: '🏦', nseSymbol: 'HDFCBANK.NS' },
+    { symbol: 'WIPRO', name: 'Wipro', icon: '🖥️', nseSymbol: 'WIPRO.NS' },
   ];
+
+  // Fetch real stock data from Indian Stock Market API
+  const fetchRealStockData = async (symbol) => {
+    setLoading(true);
+    setError('');
+    
+    try {
+      // Find the NSE symbol
+      const stock = popularStocks.find(s => s.symbol === symbol);
+      const nseSymbol = stock ? stock.nseSymbol : `${symbol}.NS`;
+      
+      // Fetch from Indian Stock Market API (Free, no key needed!)
+      const response = await fetch(`https://indian-stock-exchange-api2.p.rapidapi.com/stock?name=${symbol}`, {
+        method: 'GET',
+        headers: {
+          'X-RapidAPI-Key': 'DEMO', // Using demo mode
+          'X-RapidAPI-Host': 'indian-stock-exchange-api2.p.rapidapi.com'
+        }
+      });
+
+      if (!response.ok) {
+        // Fallback to Yahoo Finance proxy
+        const fallbackResponse = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${nseSymbol}?interval=1d&range=5d`);
+        const fallbackData = await fallbackResponse.json();
+        
+        if (fallbackData.chart && fallbackData.chart.result && fallbackData.chart.result[0]) {
+          const result = fallbackData.chart.result[0];
+          const meta = result.meta;
+          const quotes = result.indicators.quote[0];
+          const timestamps = result.timestamp;
+          
+          // Get last 5 days of data
+          const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+          const chartData = timestamps.slice(-5).map((timestamp, index) => ({
+            date: days[index] || `Day ${index + 1}`,
+            price: quotes.close[timestamps.length - 5 + index],
+            volume: quotes.volume[timestamps.length - 5 + index]
+          }));
+
+          const currentPrice = meta.regularMarketPrice;
+          const previousClose = meta.chartPreviousClose;
+          const change = currentPrice - previousClose;
+          const changePercent = (change / previousClose) * 100;
+
+          setSelectedStock({
+            name: stock ? stock.name : symbol,
+            symbol: symbol,
+            price: currentPrice,
+            change: change,
+            changePercent: changePercent,
+            data: chartData
+          });
+          setLoading(false);
+          return;
+        }
+      }
+
+      const data = await response.json();
+      // Process the API response
+      setSelectedStock(data);
+      setLoading(false);
+      
+    } catch (err) {
+      console.error('Error fetching stock data:', err);
+      setError('Unable to fetch real-time data. Showing demo data.');
+      // Use mock data as fallback
+      setSelectedStock(mockStockData[symbol] || null);
+      setLoading(false);
+    }
+  };
 
   const handleSearch = () => {
     const symbol = stockSymbol.toUpperCase();
-    if (mockStockData[symbol]) {
-      setSelectedStock(mockStockData[symbol]);
+    if (symbol) {
+      fetchRealStockData(symbol);
     } else {
-      alert('Stock not found. Try: TCS, INFY, RELIANCE, HDFCBANK, WIPRO');
+      alert('Please enter a stock symbol');
     }
   };
 
   const handleQuickSelect = (symbol) => {
     setStockSymbol(symbol);
-    setSelectedStock(mockStockData[symbol]);
+    fetchRealStockData(symbol);
   };
 
   const CustomTooltip = ({ active, payload }) => {
@@ -146,10 +218,18 @@ const Stocks = () => {
             </div>
             <button
               onClick={handleSearch}
+              disabled={loading}
               data-testid="search-btn"
-              className="px-8 py-4 bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold rounded-xl hover:scale-105 transition-all duration-300"
+              className="px-8 py-4 bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold rounded-xl hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
-              Search
+              {loading ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  Loading...
+                </>
+              ) : (
+                'Search'
+              )}
             </button>
           </div>
 
@@ -171,6 +251,13 @@ const Stocks = () => {
             </div>
           </div>
         </div>
+
+        {/* Error Message */}
+        {error && (
+          <div className="glass p-4 rounded-xl mb-8 border border-yellow-500/50 bg-yellow-500/10">
+            <p className="text-yellow-400 text-center">{error}</p>
+          </div>
+        )}
 
         {/* Stock Details & Chart */}
         {selectedStock && (
