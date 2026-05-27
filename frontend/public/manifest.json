@@ -1,0 +1,24 @@
+{
+  "short_name": "InvestoMeter",
+  "name": "InvestoMeter - Indian Stock Market & Finance Hub",
+  "description": "Track stocks, crypto, forex and commodities in real-time with INR prices",
+  "icons": [
+    {
+      "src": "https://api.dicebear.com/7.x/shapes/svg?seed=InvestoMeter&backgroundColor=667eea,764ba2&scale=80",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://api.dicebear.com/7.x/shapes/svg?seed=InvestoMeter&backgroundColor=667eea,764ba2&scale=80",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#667eea",
+  "background_color": "#0a0a0a",
+  "orientation": "portrait-primary"
+}
