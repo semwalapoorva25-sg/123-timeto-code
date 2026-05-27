@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,9 +6,10 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from typing import List, Optional, Dict
 import uuid
 from datetime import datetime, timezone
+from kuber_ai import kuber
 
 
 ROOT_DIR = Path(__file__).parent
@@ -65,6 +66,48 @@ async def get_status_checks():
             check['timestamp'] = datetime.fromisoformat(check['timestamp'])
     
     return status_checks
+
+
+# Kuber AI Models
+class KuberRequest(BaseModel):
+    question: str
+    market_data: Dict[str, str]
+    session_id: Optional[str] = "default"
+
+class KuberResponse(BaseModel):
+    success: bool
+    advice: str
+    allocation: Optional[Dict[str, int]] = None
+    risk_level: Optional[str] = None
+    model: Optional[str] = None
+    error: Optional[str] = None
+
+# Kuber AI Endpoints
+@api_router.post("/kuber/ask", response_model=KuberResponse)
+async def ask_kuber(request: KuberRequest):
+    """
+    Ask Kuber AI for investment advice
+    """
+    try:
+        result = await kuber.get_investment_advice(
+            user_question=request.question,
+            market_data=request.market_data,
+            session_id=request.session_id
+        )
+        return KuberResponse(**result)
+    except Exception as e:
+        logger.error(f"Error in Kuber AI: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/kuber/health")
+async def kuber_health():
+    """Check if Kuber AI is ready"""
+    return {
+        "status": "healthy",
+        "ai_model": "claude-sonnet-4-6",
+        "provider": "anthropic",
+        "name": "Kuber - Investment Advisor"
+    }
 
 # Include the router in the main app
 app.include_router(api_router)
