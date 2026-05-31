@@ -4,14 +4,14 @@ Powered by Claude Sonnet 4.6 for financial analysis
 """
 import os
 from dotenv import load_dotenv
-from emergentintegrations.llm.chat import LlmChat, UserMessage
+import anthropic
 import json
 
 load_dotenv()
 
 class KuberAI:
     def __init__(self):
-        self.api_key = os.getenv('EMERGENT_LLM_KEY')
+        self.client = anthropic.AsyncAnthropic(api_key=os.getenv('EMERGENT_LLM_KEY') or os.getenv('ANTHROPIC_API_KEY'))
         
         self.system_message = """You are Kuber, an intelligent investment advisor for InvestoMeter - an Indian stock market and finance platform.
 
@@ -83,21 +83,14 @@ Provide a comprehensive response with:
 5. Important considerations
 """
 
-            # Initialize chat with Claude Sonnet 4.6
-            chat = LlmChat(
-                api_key=self.api_key,
-                session_id=session_id,
-                system_message=self.system_message
-            ).with_model("anthropic", "claude-sonnet-4-6")
-
-            # Create user message
-            user_message = UserMessage(text=market_context)
-
-            # Get response from AI
-            response = await chat.send_message(user_message)
-
-            # Parse response for structured data
-            advice_text = response if isinstance(response, str) else str(response)
+            # Get response from Claude via Anthropic SDK
+            message = await self.client.messages.create(
+                model="claude-sonnet-4-5",
+                max_tokens=1024,
+                system=self.system_message,
+                messages=[{"role": "user", "content": market_context}]
+            )
+            advice_text = message.content[0].text
 
             # Extract allocation if mentioned (simple parsing)
             allocation = self._extract_allocation(advice_text)
@@ -108,7 +101,7 @@ Provide a comprehensive response with:
                 "advice": advice_text,
                 "allocation": allocation,
                 "risk_level": risk_level,
-                "model": "claude-sonnet-4-6"
+                "model": "claude-sonnet-4-5"
             }
 
         except Exception as e:
