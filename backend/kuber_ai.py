@@ -11,7 +11,7 @@ load_dotenv()
 
 class KuberAI:
     def __init__(self):
-        self.client = anthropic.AsyncAnthropic(api_key=os.getenv('EMERGENT_LLM_KEY') or os.getenv('ANTHROPIC_API_KEY'))
+        self.client = anthropic.AsyncAnthropic(api_key=os.getenv('ANTHROPIC_API_KEY'))
         
         self.system_message = """You are Kuber, an intelligent investment advisor for InvestoMeter - an Indian stock market and finance platform.
 
